@@ -2,7 +2,7 @@
 // IDs reales: variables de GitHub ADMOB_IOS_INTERSTITIAL / ADMOB_ANDROID_INTERSTITIAL. Sin ellas, anuncios de prueba de Google.
 // Solo anuncios no personalizados. En Europa, Google exige el aviso de consentimiento (AdsConsent), que se enseña
 // la primera vez si hace falta. En iPhone, Apple exige además pedir el permiso de rastreo (App Tracking Transparency)
-// antes de cargar anuncios: se pide al abrir la app por primera vez, antes que nada.
+// antes de cargar anuncios: se pide al abrir la app por primera vez, justo después del aviso de Google.
 import { AppState, Platform } from 'react-native';
 import { getTrackingPermissionsAsync, requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import mobileAds, { AdEventType, AdsConsent, InterstitialAd, TestIds } from 'react-native-google-mobile-ads';
@@ -67,13 +67,15 @@ async function pedirRastreo() {
 
 // Se llama cuando la página ya se ve (al quitar la pantalla de carga).
 export async function prepararAnuncios() {
-  await pedirRastreo(); // diga sí o no, los anuncios siguen siendo no personalizados
+  // Orden que pide Apple: primero el aviso de privacidad de Google (solo UE/Reino Unido) y después el permiso de rastreo.
+  // Así nunca se vuelve a preguntar por el rastreo después de que el usuario haya dicho que no en la ventana de Apple.
   try {
     const info = await AdsConsent.requestInfoUpdate();
     if (info.isConsentFormAvailable) await AdsConsent.loadAndShowConsentFormIfRequired();
   } catch {
     // Sin aviso de consentimiento disponible: se sigue igual
   }
+  await pedirRastreo(); // diga sí o no, los anuncios siguen siendo no personalizados
   try {
     await mobileAds().initialize();
     iniciado = true;

@@ -339,7 +339,7 @@ NOTAS PARA LA REVISIÓN DE APPLE (en inglés, que es lo que leen)
 ==================================================================
 No account or password is needed. To test: tap "New draw" → type 3 names → "Save and draw" → choose "Create premium draw" (sandbox purchase) or "No thanks" (free version with an ad). Then "Pass the phone" → tap a name → tap the gift to see the result. In "Send links" you can send each person their link by email or WhatsApp.
 
-App Tracking Transparency: the permission request appears the first time the app is opened, about one second after the home screen is shown, before anything else (Google's consent message, shown only in the EU/UK, comes after it). The app requests ATT permission before any ad is loaded or any data used for tracking is collected. Ads are always requested as non-personalized, whether the user allows or denies.
+App Tracking Transparency: the ATT permission request appears the first time the app is opened, about one second after the home screen is shown. In the EU/UK (GDPR), Google's consent message is shown FIRST and the ATT request right after it; outside the EU/UK only the ATT request is shown. The user is never asked about tracking again after answering ATT. No ad is loaded and no data used for tracking is collected before both answers. Ads are always requested as non-personalized, whether the user allows or denies. Please make sure "Allow Apps to Request to Track" is enabled in Settings › Privacy & Security › Tracking on the review device.
 
 ==================================================================
 GOOGLE PLAY (para cuando salga Android)
