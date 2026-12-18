@@ -59,7 +59,7 @@ jobs:
             echo "::error title=ADMOB_ANDROID_INTERSTITIAL::No tiene el formato ca-app-pub-…/… (el del bloque lleva «/»)."; ADMOB_AD=""; fi
           if [ -n "$RC" ] && ! echo "$RC" | grep -q '^goog_'; then
             echo "::error title=REVENUECAT_ANDROID_KEY::No empieza por goog_."; RC=""; fi
-          echo "::notice title=Claves Android::AdMob app: ${ADMOB_APP:+sí}${ADMOB_APP:-NO (prueba)} · AdMob bloque: ${ADMOB_AD:+sí}${ADMOB_AD:-NO (prueba)} · RevenueCat: ${RC:+sí}${RC:-NO}"
+          echo "::notice title=Claves Android::AdMob app: $([ -n "$ADMOB_APP" ] && echo "sí (${ADMOB_APP%%~*})" || echo "NO, prueba") · AdMob bloque: $([ -n "$ADMOB_AD" ] && echo sí || echo "NO, prueba") · RevenueCat: $([ -n "$RC" ] && echo sí || echo NO)"
           if [ -n "$ADMOB_APP" ]; then
             jq --arg id "$ADMOB_APP" '(.expo.plugins[] | select(type=="array" and .[0]=="react-native-google-mobile-ads") | .[1].androidAppId) = $id | .["react-native-google-mobile-ads"].android_app_id = $id' app.json > app.tmp && mv app.tmp app.json
           else
