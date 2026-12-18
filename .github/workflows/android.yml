@@ -49,13 +49,23 @@ jobs:
 
       - name: Claves de anuncios y pagos
         run: |
-          ADMOB_APP="${{ vars.ADMOB_ANDROID_APP_ID }}"
+          ADMOB_APP="$(echo "${{ vars.ADMOB_ANDROID_APP_ID }}" | tr -d '[:space:]')"
+          ADMOB_AD="$(echo "${{ vars.ADMOB_ANDROID_INTERSTITIAL }}" | tr -d '[:space:]')"
+          RC="$(echo "${{ vars.REVENUECAT_ANDROID_KEY }}" | tr -d '[:space:]')"
+          # Un ID de app de AdMob mal puesto hace que la app se cierre al abrirla: solo se usa si tiene el formato correcto
+          if [ -n "$ADMOB_APP" ] && ! echo "$ADMOB_APP" | grep -Eq '^ca-app-pub-[0-9]+~[0-9]+$'; then
+            echo "::error title=ADMOB_ANDROID_APP_ID::No tiene el formato ca-app-pub-…~… (el de la app lleva «~», no «/»). Se usan anuncios de prueba."; ADMOB_APP=""; fi
+          if [ -n "$ADMOB_AD" ] && ! echo "$ADMOB_AD" | grep -Eq '^ca-app-pub-[0-9]+/[0-9]+$'; then
+            echo "::error title=ADMOB_ANDROID_INTERSTITIAL::No tiene el formato ca-app-pub-…/… (el del bloque lleva «/»)."; ADMOB_AD=""; fi
+          if [ -n "$RC" ] && ! echo "$RC" | grep -q '^goog_'; then
+            echo "::error title=REVENUECAT_ANDROID_KEY::No empieza por goog_."; RC=""; fi
+          echo "::notice title=Claves Android::AdMob app: ${ADMOB_APP:+sí}${ADMOB_APP:-NO (prueba)} · AdMob bloque: ${ADMOB_AD:+sí}${ADMOB_AD:-NO (prueba)} · RevenueCat: ${RC:+sí}${RC:-NO}"
           if [ -n "$ADMOB_APP" ]; then
             jq --arg id "$ADMOB_APP" '(.expo.plugins[] | select(type=="array" and .[0]=="react-native-google-mobile-ads") | .[1].androidAppId) = $id | .["react-native-google-mobile-ads"].android_app_id = $id' app.json > app.tmp && mv app.tmp app.json
           else
             echo "::warning title=Anuncios::Sin ADMOB_ANDROID_APP_ID: la app lleva anuncios de prueba de Google."
           fi
-          jq --arg rc "${{ vars.REVENUECAT_ANDROID_KEY }}" --arg ad "${{ vars.ADMOB_ANDROID_INTERSTITIAL }}" \
+          jq --arg rc "$RC" --arg ad "$ADMOB_AD" \
             '.build.production.env = ({} + (if $rc != "" then {EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: $rc} else {} end) + (if $ad != "" then {EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL: $ad} else {} end))' eas.json > eas.tmp && mv eas.tmp eas.json
 
       - name: Crear la app de Android (.aab)
